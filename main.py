@@ -1,36 +1,33 @@
-"""Load-Bearing Excuse: The One-Line Contest.
+#!/usr/bin/env python3
+"""One-line excuse for a temporary workaround that became load-bearing.
 
-Writes exactly one line to /output/entry.txt (or the path resolved
-from argv[2], MAKEFUN_OUTPUT_DIR, or OUTPUT_PATH).
-Standard library only; deterministic.
+The excuse answers "why can't we just remove it": it was removed once,
+production went down for six hours, so the temporary fix stays.
 """
 
 import os
 import sys
 
-LINE = (
-    "The one time I removed it, production went down for six hours "
-    "\u2014 so the temporary fix stays, and it's load-bearing now."
-)
+LINE = "The one time I removed it, production went down for six hours — so the temporary fix stays, and it's load-bearing now."
+
+DEFAULT_PATH = "/output/entry.txt"
 
 
 def resolve_output_path(argv):
-    # OUTPUT_PATH wins: a verbatim file path.
     output_path = os.environ.get("OUTPUT_PATH")
     if output_path:
         return output_path
-    # A directory argument (argv[2]) wins next.
     if len(argv) > 2 and argv[2]:
         return os.path.join(argv[2], "entry.txt")
-    # MAKEFUN_OUTPUT_DIR is a directory.
     output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
     if output_dir:
         return os.path.join(output_dir, "entry.txt")
-    # Default.
-    return os.path.join("/output", "entry.txt")
+    return DEFAULT_PATH
 
 
 def main(argv):
+    if "\n" in LINE or len(LINE) >= 200:
+        raise ValueError("excuse must be a single line under 200 chars")
     path = resolve_output_path(argv)
     parent = os.path.dirname(path)
     if parent:
@@ -41,4 +38,4 @@ def main(argv):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv))
+    raise SystemExit(main(sys.argv))
